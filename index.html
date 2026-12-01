@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Предложение</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f4f4;
+      color: #111111;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 32px 24px;
+      border: 1px solid #e5e5e5;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #111111;
+      margin-bottom: 28px;
+      letter-spacing: -0.01em;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 15px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      width: 100%;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: #111111;
+      color: #ffffff;
+      border: 1px solid #111111;
+    }
+
+    .btn-secondary {
+      background-color: #f4f4f4;
+      color: #111111;
+      border: 1px solid #dcdcdc;
+    }
+
+    .btn-back {
+      margin-top: 24px;
+      width: auto;
+      padding: 10px 22px;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: #666666;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+    }
+
+    .illustration-box {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+    }
+
+    .illustration-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .message-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #111111;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="card">
+    <!-- Главный экран -->
+    <div id="screen-start" class="screen active">
+      <h1>миланочка ты согласна быть моей девушкой?</h1>
+      <div class="buttons">
+        <button type="button" class="btn-primary" id="btn-yes">я согласна быть твоей девушкой</button>
+        <button type="button" class="btn-secondary" id="btn-no">фу тая позор нет</button>
+      </div>
+    </div>
+
+    <!-- Экран согласия -->
+    <div id="screen-yes" class="screen">
+      <div class="illustration-box">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 166 C100 166 32 122 32 72 C32 48 51 32 72 32 C86 32 95 40 100 50 C105 40 114 32 128 32 C149 32 168 48 168 72 C168 122 100 166 100 166 Z" fill="#111111"/>
+          <path d="M56 54 C48 60 46 70 48 79" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <p class="message-text">клянусь я тебя ряльна люблю и очень ждала тебя , пожалуйста будь моей девушкой всегда</p>
+      <button type="button" class="btn-back" id="back-from-yes">Вернуться назад</button>
+    </div>
+
+    <!-- Экран отказа -->
+    <div id="screen-no" class="screen">
+      <div class="illustration-box">
+        <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          <!-- Уши кота -->
+          <path d="M62 82 L50 36 L94 58 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M64 74 L57 48 L83 61 Z" fill="#e5e5e5"/>
+          <path d="M178 82 L190 36 L146 58 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M176 74 L183 48 L157 61 Z" fill="#e5e5e5"/>
+
+          <!-- Голова и тело -->
+          <path d="M48 118 C48 72 78 52 120 52 C162 52 192 72 192 118 C192 152 178 175 178 206 L62 206 C62 175 48 152 48 118 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+
+          <!-- Грустные брови -->
+          <path d="M74 92 Q86 84 96 90" stroke="#111111" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M166 92 Q154 84 144 90" stroke="#111111" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+          <!-- Глаза со слезами -->
+          <ellipse cx="87" cy="108" rx="10" ry="12" fill="#111111"/>
+          <circle cx="84" cy="103" r="3.5" fill="#ffffff"/>
+          <circle cx="91" cy="112" r="2" fill="#ffffff"/>
+
+          <ellipse cx="153" cy="108" rx="10" ry="12" fill="#111111"/>
+          <circle cx="150" cy="103" r="3.5" fill="#ffffff"/>
+          <circle cx="157" cy="112" r="2" fill="#ffffff"/>
+
+          <!-- Потоки слёз -->
+          <path d="M79 118 Q72 138 76 156" stroke="#888888" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M92 119 Q95 136 90 152" stroke="#bbbbbb" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <circle cx="75" cy="166" r="3.5" fill="#888888"/>
+
+          <path d="M161 118 Q168 138 164 156" stroke="#888888" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M148 119 Q145 136 150 152" stroke="#bbbbbb" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <circle cx="165" cy="166" r="3.5" fill="#888888"/>
+
+          <!-- Дрожащий ротик -->
+          <path d="M108 128 Q114 122 120 128 Q126 122 132 128" stroke="#111111" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <path d="M114 134 Q120 130 126 134" stroke="#111111" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+          <!-- Усы -->
+          <line x1="36" y1="112" x2="56" y2="115" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="34" y1="124" x2="55" y2="124" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="204" y1="112" x2="184" y2="115" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="206" y1="124" x2="185" y2="124" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- Телефон в руках -->
+          <rect x="94" y="144" width="52" height="72" rx="10" fill="#222222" stroke="#111111" stroke-width="4"/>
+          <rect x="99" y="150" width="42" height="58" rx="6" fill="#e5e5e5"/>
+          <circle cx="107" cy="158" r="3.5" fill="#111111"/>
+
+          <!-- Лапки, держащие телефон -->
+          <path d="M74 176 C84 172 96 174 98 182 C100 190 88 194 76 190 Z" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+          <path d="M166 176 C156 172 144 174 142 182 C140 190 152 194 164 190 Z" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+        </svg>
+      </div>
+      <p class="message-text">я вот так как на картинке буду рыдать</p>
+      <button type="button" class="btn-back" id="back-from-no">Вернуться назад</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('confetti-canvas');
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var animId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function stopConfetti() {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        particles = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function launchConfetti() {
+        stopConfetti();
+        resizeCanvas();
+        var colors = ['#111111', '#444444', '#777777', '#aaaaaa', '#d4d4d4'];
+        var cx = canvas.width / 2;
+        var cy = canvas.height * 0.45;
+
+        for (var i = 0; i < 110; i++) {
+          var angle = Math.random() * Math.PI * 2;
+          var speed = 4 + Math.random() * 9;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            alpha: 1
+          });
+        }
+
+        function update() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          var alive = false;
+
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.25;
+            p.vx *= 0.98;
+            p.rot += p.vRot;
+            if (p.y > canvas.height * 0.75) {
+              p.alpha -= 0.025;
+            }
+            if (p.alpha > 0 && p.y < canvas.height + 30) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+              ctx.restore();
+            }
+          }
+
+          if (alive) {
+            animId = requestAnimationFrame(update);
+          } else {
+            stopConfetti();
+          }
+        }
+
+        animId = requestAnimationFrame(update);
+      }
+
+      function showScreen(id) {
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove('active');
+        }
+        document.getElementById(id).classList.add('active');
+      }
+
+      document.getElementById('btn-yes').addEventListener('click', function () {
+        showScreen('screen-yes');
+        launchConfetti();
+      });
+
+      document.getElementById('btn-no').addEventListener('click', function () {
+        stopConfetti();
+        showScreen('screen-no');
+      });
+
+      document.getElementById('back-from-yes').addEventListener('click', function () {
+        stopConfetti();
+        showScreen('screen-start');
+      });
+
+      document.getElementById('back-from-no').addEventListener('click', function () {
+        stopConfetti();
+        showScreen('screen-start');
+      });
+    })();
+  </script>
+</body>
+</html>
